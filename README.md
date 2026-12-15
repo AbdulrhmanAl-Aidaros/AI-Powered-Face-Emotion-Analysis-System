@@ -1,70 +1,241 @@
 # AI-Powered Face and Emotion Analysis System
 
-A desktop prototype for analyzing video files. The application uses YOLO to detect faces and provides approximate emotion estimates, live processing statistics, and annotated video output.
+<p align="center">
+  <strong>A desktop application for analyzing video files, detecting faces, and displaying real-time emotion estimates.</strong>
+</p>
 
-> **Disclaimer:** Emotion classification in this application is based on simple visual indicators, not a reliable, scientific, or medical model. Do not use its results to make consequential decisions about individuals.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/GUI-Tkinter-4B8BBE" alt="Tkinter">
+  <img src="https://img.shields.io/badge/AI-YOLOv8-00FFFF" alt="YOLOv8">
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D4?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/Status-Prototype-orange" alt="Prototype">
+</p>
+
+---
+
+## Overview
+
+**AI-Powered Face Emotion Analysis System** is a Windows desktop prototype that processes local video files. It uses a YOLOv8 model to detect faces and presents detection boxes, processing status, frame rate, and approximate emotion estimates through a graphical interface.
+
+> [!IMPORTANT]
+> The emotion estimates in this project are not scientifically validated classifications. They are calculated from simplified visual characteristics such as brightness, contrast, and texture. They do not represent psychological or medical diagnoses and must not be used to make consequential decisions about individuals.
+
+## Table of Contents
+
+- [Features](#features)
+- [How It Works](#how-it-works)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Running the Application](#running-the-application)
+- [Usage](#usage)
+- [Generated Files](#generated-files)
+- [Project Structure](#project-structure)
+- [System Limitations](#system-limitations)
+- [Troubleshooting](#troubleshooting)
+- [Web Interface Note](#web-interface-note)
 
 ## Features
 
-- Select a video file from the local device.
-- Detect faces with the local YOLO model `yolov8n-face.pt`.
-- Display the video with face bounding boxes and emotion estimates during processing.
-- Show processing progress, frame rate, and statistics in the interface.
-- Save an annotated MP4 copy using the **Save** button while analysis is running.
+- Load video files from the local device.
+- Detect faces with `yolov8n-face.pt`.
+- Display up to the three largest faces in each frame.
+- Show detection boxes, confidence scores, and emotion estimates directly on the video.
+- Measure processing speed and display video progress.
+- Automatically select CUDA GPU acceleration when available, with CPU fallback.
+- Save a processed copy of the video containing detection overlays.
+- Use a dark-themed desktop interface designed for Windows.
+- Process video locally without sending it to an external service.
 
-Supported video extensions are MP4, AVI, MOV, MKV, WMV, and FLV. The 100 MB upload limit mentioned in some project files applies to the early-stage web interface and is not enforced by the desktop application.
+## How It Works
+
+1. The user selects a video file.
+2. OpenCV reads the video frame by frame.
+3. Each frame is passed to the YOLOv8 face detection model.
+4. The three largest detected faces are selected based on bounding-box area.
+5. Simple visual features are extracted from each face region, including brightness, variance, and texture.
+6. The extracted values are converted into an approximate emotion estimate from:
+   - `happy`
+   - `sad`
+   - `angry`
+   - `surprise`
+   - `fear`
+   - `disgust`
+   - `neutral`
+7. Results are displayed on the video together with performance statistics, and the processed frames can be saved.
 
 ## Requirements
 
-- Windows
-- Python 3.11
-- Application packages: OpenCV, NumPy, Pillow, PyTorch, Ultralytics, and psutil
-- The `yolov8n-face.pt` model file in the project directory
+### Minimum
 
-## Running on Windows
+- Windows 10 or later.
+- Python 3.11.
+- Enough free disk space to save the processed video.
+- `yolov8n-face.pt` in the project root.
 
-Open PowerShell in the project directory, then run:
+### Core Packages
+
+- `numpy`
+- `opencv-python`
+- `Pillow`
+- `ultralytics`
+- `torch`
+- `psutil`
+
+`ultralytics` provides the runtime required for YOLOv8. For faster processing on an NVIDIA GPU, install a PyTorch build compatible with your CUDA version.
+
+## Installation
+
+Create a clean virtual environment instead of using an existing Python environment or the bundled `venv` directory.
+
+### 1. Open PowerShell in the project directory
 
 ```powershell
-$env:PYTHONPATH = "$PWD\venv\Lib\site-packages"
-& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" .\app.py
+cd "C:\path\to\project"
 ```
 
-This command relies on Python 3.11 and the `venv\Lib\site-packages` package directory in the current local copy. The included virtual environment contains paths from another machine, so it should not be launched directly with `venv\Scripts\python.exe`.
+### 2. Create a virtual environment
 
-After the application opens:
+```powershell
+py -3.11 -m venv .venv
+```
+
+### 3. Activate the environment
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script execution, use:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+### 4. Upgrade pip and install the core dependencies
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install "numpy<2" opencv-python Pillow ultralytics torch psutil
+```
+
+> [!NOTE]
+> The repository's `requirements.txt` includes additional dependencies for experimental components, and some entries are duplicated or pinned to specific versions. The core packages above are sufficient to run the primary `app.py` interface.
+
+## Running the Application
+
+From the project directory, with the virtual environment activated:
+
+```powershell
+python .\app.py
+```
+
+Before the first run, verify that `yolov8n-face.pt` is located in the same directory as `app.py`. The application does not require account registration or an external service to process video.
+
+## Usage
 
 1. Click **Load** and select a video file.
-2. Click **Start** to begin analysis.
-3. Click **Stop** to halt analysis before the video finishes, if needed.
-4. To save the processed video, click **Save** after analysis starts. A file named `output_<timestamp>.mp4` will be created in the current working directory.
+2. The file picker supports:
+   - MP4
+   - AVI
+   - MOV
+   - MKV
+   - WMV
+   - FLV
+3. Click **Start** to begin analysis.
+4. Monitor the current frame, detection boxes, emotion estimate, FPS, and face count.
+5. Click **Stop** to halt analysis at any time.
+6. Click **Save** during processing to begin recording a processed copy, then click it again to stop saving.
 
-> **For installation on a new machine:** The instructions above are tailored to the environment included in this copy. The `requirements.txt` file contains duplicate entries and numerous version constraints, and it has not been verified by installing it in a clean environment with `pip install -r requirements.txt`. A new environment setup should be tested before adopting a general installation method.
+## Generated Files
 
-## Analysis Method and Result Limitations
+When saving is enabled, the application creates a new file in the current working directory:
 
-- The application analyzes video files, not a live camera stream.
-- `app.py` uses the `yolov8n-face.pt` face-detection model and displays up to the three largest faces in each frame.
-- Emotion estimates are calculated from brightness, contrast, and texture in image regions. The application does not currently use `emotion-ferplus-8.onnx` for emotion classification.
-- The displayed values are processing-time estimates and do not represent reliable person identity tracking or a count of unique individuals in the video.
-- Face detection requires suitable processing resources. The application can run on a CPU, but it may be slower than expected without a GPU.
+```text
+output_<timestamp>.mp4
+```
+
+Example:
+
+```text
+output_1777075408.mp4
+```
+
+The output contains the processed frames recorded during the active saving period.
 
 ## Project Structure
 
 ```text
-app.py                  Desktop interface and video processing
-config.py               Initial configuration for Flask components
-requirements.txt        Project dependency list
-yolov8n-face.pt         Face model used by app.py
-yolov8n.pt              Additional YOLO model for supporting components
-database/               Database models and configuration
-models/                 Additional analysis models and components
-utils/                  Video processing and analysis utilities
-templates/              HTML templates for an early-stage web interface
-static/                 CSS, JavaScript, and upload files
-Video/                  Videos and outputs included in the current copy
+.
+├── app.py                  # Desktop application entry point
+├── config.py               # Experimental Flask configuration
+├── requirements.txt        # Extended dependency list
+├── yolov8n-face.pt         # Face detection model
+├── yolov8n.pt              # Additional YOLO model
+├── database/
+│   ├── db.py               # Database setup
+│   └── models.py           # Analysis data models
+├── models/
+│   ├── emotion_model.py    # Experimental emotion model component
+│   └── yolo_model.py       # Additional YOLO component
+├── utils/
+│   ├── data_analyzer.py    # Data analysis helpers
+│   ├── detectors.py        # Face and emotion detectors
+│   └── video_processor.py  # Video processing for auxiliary components
+├── templates/              # Experimental web templates
+├── static/                 # CSS, JavaScript, and upload assets
+├── Video/                  # Included video and output files
+└── yolo_reports/           # Generated JSON reports
 ```
+
+## System Limitations
+
+- The application currently analyzes video files, not live camera streams.
+- It does not provide reliable person tracking or identity recognition.
+- The displayed face count represents detections in the current frame, not unique people in the video.
+- Emotion estimates are based on simplified visual features, not a trained emotion model.
+- `emotion-ferplus-8.onnx` is present in the repository but is not used by the current `app.py` workflow.
+- Performance depends on the hardware. YOLO processing is generally slower on CPU than on a supported GPU.
+- Detection quality varies with video resolution, face orientation, lighting, and scene clutter.
+- The displayed FPS is an approximate real-time processing rate and is not a guaranteed performance level.
+
+## Troubleshooting
+
+### `ModuleNotFoundError`
+
+Activate the virtual environment and reinstall the core packages:
+
+```powershell
+python -m pip install "numpy<2" opencv-python Pillow ultralytics torch psutil
+```
+
+### The application does not open or reports a `tkinter` error
+
+Use an official Python installation that includes Tkinter. If Tkinter is unavailable, reinstall Python 3.11.
+
+### The model file is missing
+
+Place `yolov8n-face.pt` in the same directory as `app.py`, then restart the application.
+
+### Video saving does not work
+
+- Ensure analysis is running before clicking **Save**.
+- Verify that the project directory is writable.
+- Try an MP4 or AVI file to test video encoding.
+
+### Processing is slow
+
+- Use lower-resolution video for testing.
+- Install a CUDA-compatible PyTorch build when a supported NVIDIA GPU is available.
+- CPU-only processing will be slower depending on processor and memory performance.
 
 ## Web Interface Note
 
-The project contains HTML templates and some supporting Flask components, but it does not currently provide a complete entry point or Flask routes that connect them to a working interface. The available application entry point is the desktop interface in `app.py`.
+The repository contains HTML templates, experimental Flask components, and database files, but it does not currently provide a complete web application or a primary Flask route that connects these components. The current primary entry point is the desktop interface in `app.py`.
+
+---
+
+<p align="center">
+  This project is an educational and research prototype. Validate its output before using it in any practical context.
+</p>
