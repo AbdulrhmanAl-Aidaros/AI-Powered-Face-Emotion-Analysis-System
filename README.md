@@ -1,70 +1,70 @@
-# نظام تحليل الوجوه والمشاعر
+# AI-Powered Face and Emotion Analysis System
 
-تطبيق تجريبي بواجهة سطح مكتب لتحليل مقاطع الفيديو. يستخدم YOLO لاكتشاف الوجوه، ثم يعرض تقديرًا تقريبيًا للمشاعر على الفيديو وإحصاءات مباشرة.
+A desktop prototype for analyzing video files. The application uses YOLO to detect faces and provides approximate emotion estimates, live processing statistics, and annotated video output.
 
-> **تنبيه:** تصنيف المشاعر في التطبيق مبني على مؤشرات بصرية بسيطة، وليس نموذجًا موثوقًا أو أداة علمية أو طبية. لا تستخدم نتائجه لاتخاذ قرارات مهمة عن الأشخاص.
+> **Disclaimer:** Emotion classification in this application is based on simple visual indicators, not a reliable, scientific, or medical model. Do not use its results to make consequential decisions about individuals.
 
-## الميزات
+## Features
 
-- اختيار ملف فيديو من الجهاز.
-- اكتشاف الوجوه باستخدام نموذج YOLO المحلي `yolov8n-face.pt`.
-- عرض الفيديو مع مربعات الوجوه وتقدير المشاعر أثناء المعالجة.
-- إظهار تقدم المعالجة ومعدل الإطارات والإحصاءات في الواجهة.
-- حفظ نسخة فيديو مشروحة بصيغة MP4 باستخدام زر **Save** أثناء تشغيل التحليل.
+- Select a video file from the local device.
+- Detect faces with the local YOLO model `yolov8n-face.pt`.
+- Display the video with face bounding boxes and emotion estimates during processing.
+- Show processing progress, frame rate, and statistics in the interface.
+- Save an annotated MP4 copy using the **Save** button while analysis is running.
 
-يدعم اختيار الفيديو الامتدادات: MP4 وAVI وMOV وMKV وWMV وFLV. الحد الأقصى للرفع البالغ 100 ميغابايت المذكور في بعض ملفات المشروع يخص واجهة الويب الأولية، وليس قيدًا تطبقه واجهة سطح المكتب.
+Supported video extensions are MP4, AVI, MOV, MKV, WMV, and FLV. The 100 MB upload limit mentioned in some project files applies to the early-stage web interface and is not enforced by the desktop application.
 
-## المتطلبات
+## Requirements
 
-- Windows.
-- Python 3.11.
-- الحزم المستخدمة من التطبيق: OpenCV، NumPy، Pillow، PyTorch، Ultralytics وpsutil.
-- ملف النموذج `yolov8n-face.pt` موجود في مجلد المشروع.
+- Windows
+- Python 3.11
+- Application packages: OpenCV, NumPy, Pillow, PyTorch, Ultralytics, and psutil
+- The `yolov8n-face.pt` model file in the project directory
 
-## التشغيل على Windows
+## Running on Windows
 
-افتح PowerShell في مجلد المشروع، ثم شغّل:
+Open PowerShell in the project directory, then run:
 
 ```powershell
 $env:PYTHONPATH = "$PWD\venv\Lib\site-packages"
 & "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" .\app.py
 ```
 
-يعتمد هذا الأمر على Python 3.11 ومجلد الحزم `venv\Lib\site-packages` الموجود في النسخة المحلية الحالية. مجلد البيئة الافتراضية المرفق مُعدّ بمسارات من جهاز آخر؛ لذلك لا تشغّله مباشرةً باستخدام `venv\Scripts\python.exe`.
+This command relies on Python 3.11 and the `venv\Lib\site-packages` package directory in the current local copy. The included virtual environment contains paths from another machine, so it should not be launched directly with `venv\Scripts\python.exe`.
 
-بعد فتح التطبيق:
+After the application opens:
 
-1. اضغط **Load** واختر مقطع فيديو.
-2. اضغط **Start** لبدء التحليل.
-3. اضغط **Stop** لإيقافه قبل انتهاء الفيديو، عند الحاجة.
-4. لحفظ الفيديو الناتج، اضغط **Save** بعد بدء التحليل؛ سيُنشأ ملف باسم `output_<timestamp>.mp4` في مجلد التشغيل.
+1. Click **Load** and select a video file.
+2. Click **Start** to begin analysis.
+3. Click **Stop** to halt analysis before the video finishes, if needed.
+4. To save the processed video, click **Save** after analysis starts. A file named `output_<timestamp>.mp4` will be created in the current working directory.
 
-> **للتثبيت على جهاز جديد:** تعليمات التشغيل أعلاه مخصصة للبيئة الموجودة في هذه النسخة. يحتوي `requirements.txt` على إدخالات مكررة وقيود إصدارات عديدة، ولم يتم التحقق من تثبيته على بيئة نظيفة باستخدام `pip install -r requirements.txt`. يلزم اختبار إعداد بيئة جديدة قبل اعتماد طريقة تثبيت عامة.
+> **For installation on a new machine:** The instructions above are tailored to the environment included in this copy. The `requirements.txt` file contains duplicate entries and numerous version constraints, and it has not been verified by installing it in a clean environment with `pip install -r requirements.txt`. A new environment setup should be tested before adopting a general installation method.
 
-## آلية التحليل وحدود النتائج
+## Analysis Method and Result Limitations
 
-- يحلل التطبيق الفيديو، وليس بثًا مباشرًا من الكاميرا.
-- يستخدم `app.py` نموذج كشف الوجوه `yolov8n-face.pt`، ويعرض حتى أكبر ثلاثة وجوه في الإطار.
-- تقدير المشاعر يُحسب من سطوع مناطق في الصورة وتباينها وملمسها؛ لا يستخدم التطبيق حاليًا نموذج `emotion-ferplus-8.onnx` لتصنيف المشاعر.
-- الأرقام المعروضة تقديرات أثناء المعالجة، ولا تمثل تتبعًا موثوقًا لهوية الأشخاص أو عدد الأشخاص الفريدين في الفيديو.
-- يتطلب كشف الوجوه موارد معالجة مناسبة. يعمل التطبيق على CPU، وقد يكون أبطأ من المتوقع دون GPU.
+- The application analyzes video files, not a live camera stream.
+- `app.py` uses the `yolov8n-face.pt` face-detection model and displays up to the three largest faces in each frame.
+- Emotion estimates are calculated from brightness, contrast, and texture in image regions. The application does not currently use `emotion-ferplus-8.onnx` for emotion classification.
+- The displayed values are processing-time estimates and do not represent reliable person identity tracking or a count of unique individuals in the video.
+- Face detection requires suitable processing resources. The application can run on a CPU, but it may be slower than expected without a GPU.
 
-## بنية المشروع
+## Project Structure
 
 ```text
-app.py                  واجهة سطح المكتب ومعالجة الفيديو
-config.py               إعدادات أولية لمكونات Flask
-requirements.txt        قائمة اعتماديات المشروع
-yolov8n-face.pt         نموذج الوجوه المستخدم في app.py
-yolov8n.pt              نموذج YOLO إضافي للمكونات المساعدة
-database/                نماذج وتهيئة قاعدة البيانات
-models/                  نماذج ومكونات تحليل إضافية
-utils/                   أدوات مساعدة لمعالجة الفيديو والتحليل
-templates/               قوالب HTML لواجهة ويب أولية
-static/                  ملفات CSS وJavaScript وملفات الرفع
-Video/                   مقاطع فيديو ونتائج موجودة في النسخة الحالية
+app.py                  Desktop interface and video processing
+config.py               Initial configuration for Flask components
+requirements.txt        Project dependency list
+yolov8n-face.pt         Face model used by app.py
+yolov8n.pt              Additional YOLO model for supporting components
+database/               Database models and configuration
+models/                 Additional analysis models and components
+utils/                  Video processing and analysis utilities
+templates/              HTML templates for an early-stage web interface
+static/                 CSS, JavaScript, and upload files
+Video/                  Videos and outputs included in the current copy
 ```
 
-## ملاحظة حول واجهة الويب
+## Web Interface Note
 
-توجد قوالب HTML وبعض مكونات Flask المساعدة، لكن لا توجد حاليًا نقطة تشغيل أو مسارات Flask مكتملة تربطها بواجهة عاملة. نقطة التشغيل المتاحة في هذا المشروع هي واجهة سطح المكتب `app.py`.
+The project contains HTML templates and some supporting Flask components, but it does not currently provide a complete entry point or Flask routes that connect them to a working interface. The available application entry point is the desktop interface in `app.py`.
